@@ -109,6 +109,8 @@ class ProjectTest extends AbstractTester {
 
 		$this->vite->script( '../src/imports/one.js' );
 
+		$one = $this->recorded( 'wp_enqueue_style' );
+
 		$this->calls = array();
 
 		$this->vite->script( '../src/imports/two.js' );
@@ -118,6 +120,7 @@ class ProjectTest extends AbstractTester {
 			'85864d601e01d1e43248dea8b89dc5e8',
 		);
 
+		$this->assertSame( $expected, array_slice( $one, 0, 2 ) );
 		$this->assertSame( $expected, $this->recorded( 'wp_register_style' ) );
 		$this->assertSame( $expected, $this->recorded( 'wp_enqueue_style' ) );
 		$this->assertSame( array( 'two' ), $this->recorded( 'wp_enqueue_script' ) );
@@ -179,6 +182,14 @@ class ProjectTest extends AbstractTester {
 
 		$this->assertSame( 'custom-07930d0df05f92bc2a64cec9ebd5ea66', $this->vite->script( '../src/views/foo.js' ) );
 		$this->assertSame( 'custom-2305824bc99559dca0bf81cd06f374d6', $this->vite->style( '../src/test.css' ) );
+		$this->assertSame(
+			array( 'custom-07930d0df05f92bc2a64cec9ebd5ea66' ),
+			$this->recorded( 'wp_register_script' )
+		);
+		$this->assertSame(
+			array( 'custom-2305824bc99559dca0bf81cd06f374d6' ),
+			$this->recorded( 'wp_register_style' )
+		);
 	}
 
 	public function test_dev_mode_action_enqueues_vite_client(): void {
