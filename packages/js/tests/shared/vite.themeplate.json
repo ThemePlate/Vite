@@ -1,0 +1,17 @@
+{
+  "baseUrl": "/",
+  "outDir": "",
+  "isBuild": true,
+  "urls": {
+    "local": [],
+    "network": []
+  },
+  "entryNames": {
+    "one": "../src/imports/one.js",
+    "two": "../src/imports/two.js"
+  },
+  "entries": [
+    "../src/imports/one.js",
+    "../src/imports/two.js"
+  ]
+}

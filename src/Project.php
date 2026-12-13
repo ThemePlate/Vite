@@ -86,7 +86,7 @@ readonly class Project {
 	}
 
 
-	/** @return array{string, non-empty-string, string} */
+	/** @return array{non-empty-string, non-empty-string, string} */
 	protected function handle_path_entry( string $src ): array {
 
 		$handle = $this->config->handle( $src );
@@ -94,6 +94,10 @@ readonly class Project {
 
 		if ( $handle !== $src ) {
 			$entry = $src;
+		}
+
+		if ( '' === $handle ) {
+			$handle = md5( $src );
 		}
 
 		$path = $this->path( $entry );
@@ -191,8 +195,47 @@ readonly class Project {
 			return;
 		}
 
-		foreach ( $this->manifest->asset( $src )['css'] ?? array() as $import ) {
-			$this->style( $this->manifest->path( $import ) );
+		$entries = $this->config->data['entries'];
+		$enqueue = in_array( $src, $entries, true );
+		$visited = array();
+		$styles  = array();
+
+		$this->collect_css( $src, $visited, $styles );
+
+		foreach ( $entries as $entry ) {
+			unset( $styles[ $this->manifest->asset( $entry )['file'] ?? '' ] );
+		}
+
+		foreach ( $styles as $file ) {
+			$handle = $this->style( $this->manifest->path( $file, true ) );
+
+			if ( $enqueue ) {
+				wp_enqueue_style( $handle );
+			}
+		}
+
+	}
+
+
+	/**
+	 * @param array<string, true>   $visited
+	 * @param array<string, string> $styles
+	 */
+	private function collect_css( string $name, array &$visited, array &$styles ): void {
+
+		if ( isset( $visited[ $name ] ) ) {
+			return;
+		}
+
+		$visited[ $name ] = true;
+		$asset            = $this->manifest->asset( $name );
+
+		foreach ( $asset['imports'] ?? array() as $import ) {
+			$this->collect_css( $import, $visited, $styles );
+		}
+
+		foreach ( $asset['css'] ?? array() as $file ) {
+			$styles[ $file ] ??= $file;
 		}
 
 	}

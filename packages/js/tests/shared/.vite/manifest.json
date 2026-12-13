@@ -1,0 +1,62 @@
+{
+  "../src/imports/lazy.js": {
+    "file": "assets/lazy-DpeiE5yj.js",
+    "name": "lazy",
+    "src": "../src/imports/lazy.js",
+    "isDynamicEntry": true,
+    "css": [
+      "assets/lazy-GMYhnk-i.css"
+    ]
+  },
+  "../src/imports/one.js": {
+    "file": "assets/one--lJsvVUp.js",
+    "name": "one",
+    "src": "../src/imports/one.js",
+    "isEntry": true,
+    "imports": [
+      "_base-Cg3Ldv9l.js",
+      "_common-CbLfEnnf.js"
+    ],
+    "dynamicImports": [
+      "../src/imports/lazy.js"
+    ],
+    "css": [
+      "assets/one-BsSNDuDy.css"
+    ]
+  },
+  "../src/imports/two.js": {
+    "file": "assets/two-CxSa_Xpm.js",
+    "name": "two",
+    "src": "../src/imports/two.js",
+    "isEntry": true,
+    "imports": [
+      "_common-CbLfEnnf.js",
+      "_base-Cg3Ldv9l.js"
+    ]
+  },
+  "_base-Cg3Ldv9l.js": {
+    "file": "assets/base-Cg3Ldv9l.js",
+    "name": "base",
+    "css": [
+      "assets/base-Y7RBTkwM.css"
+    ]
+  },
+  "_base-Y7RBTkwM.css": {
+    "file": "assets/base-Y7RBTkwM.css",
+    "src": "_base-Y7RBTkwM.css"
+  },
+  "_common-CbLfEnnf.js": {
+    "file": "assets/common-CbLfEnnf.js",
+    "name": "common",
+    "imports": [
+      "_base-Cg3Ldv9l.js"
+    ],
+    "css": [
+      "assets/common-tJdJZKX5.css"
+    ]
+  },
+  "_common-tJdJZKX5.css": {
+    "file": "assets/common-tJdJZKX5.css",
+    "src": "_common-tJdJZKX5.css"
+  }
+}
