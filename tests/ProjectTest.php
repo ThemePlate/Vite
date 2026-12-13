@@ -67,6 +67,8 @@ class ProjectTest extends AbstractTester {
 		$this->assertSame( '07930d0df05f92bc2a64cec9ebd5ea66', $handle );
 		$this->assertSame( array( $handle ), $this->recorded( 'wp_register_script' ) );
 		$this->assertSame( array(), $this->recorded( 'wp_enqueue_script' ) );
+		$this->assertNotSame( $handle, $this->vite->script( '../src/shared.js' ) );
+		$this->assertNotSame( $handle, $this->vite->style( '../src/test.css' ) );
 	}
 
 	public function test_imported_css_of_entry_is_enqueued_once(): void {
