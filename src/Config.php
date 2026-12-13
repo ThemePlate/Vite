@@ -9,6 +9,7 @@ namespace ThemePlate\Vite;
 
 /**
  * @phpstan-type DataArray array{
+ *     baseUrl: string,
  *     outDir: string,
  *     isBuild: bool,
  *     urls: array{
@@ -24,6 +25,7 @@ readonly class Config {
 	/** @use Parseable<DataArray> */
 	use Parseable;
 
+	/** @var non-empty-string */
 	public string $root;
 
 	/** @var DataArray */
