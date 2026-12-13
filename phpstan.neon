@@ -7,11 +7,6 @@ parameters:
     - %currentWorkingDirectory%/.cache/wordpress-tests-lib
   ignoreErrors:
     -
-      message: '~^Parameter #1 \$handle of function wp_(register|enqueue)_script expects non-empty-string, string given\.$~'
-      identifier: argument.type
-      path: src/Project.php
-      count: 2
-    -
       message: '~^Parameter #3 \$deps of function wp_register_script expects array<non-empty-string>, array<string> given\.$~'
       identifier: argument.type
       path: src/Project.php

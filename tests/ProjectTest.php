@@ -9,10 +9,14 @@ namespace Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ThemePlate\Vite\Project;
 use function Brain\Monkey\Functions\expect;
+use function Brain\Monkey\Functions\when;
 
 class ProjectTest extends AbstractTester {
 	protected Project $vite;
 	protected string $root;
+
+	/** @var array<int, array{string, array<int, mixed>}> */
+	protected array $calls = array();
 
 
 	protected function setUp(): void {
@@ -26,6 +30,178 @@ class ProjectTest extends AbstractTester {
 		}
 
 		$this->vite = new Project( $root, $base );
+	}
+
+	protected function tearDown(): void {
+		$this->vite->config->prefix( '' );
+
+		parent::tearDown();
+	}
+
+	protected function record_calls(): void {
+		$functions = array( 'wp_register_script', 'wp_enqueue_script', 'wp_register_style', 'wp_enqueue_style' );
+
+		foreach ( $functions as $function ) {
+			when( $function )->alias(
+				function ( ...$args ) use ( $function ): bool {
+					$this->calls[] = array( $function, array_values( $args ) );
+
+					return true;
+				}
+			);
+		}
+	}
+
+	/** @return array<int, mixed> */
+	protected function recorded( string $wp_function, int $index = 0 ): array {
+		$calls = array_filter( $this->calls, fn( array $call ): bool => $wp_function === $call[0] );
+
+		return array_values( array_map( fn( array $call ): mixed => $call[1][ $index ] ?? null, $calls ) );
+	}
+
+	public function test_build_mode_register_only_non_entry_gets_own_handle(): void {
+		$this->record_calls();
+
+		$handle = $this->vite->script( '../src/views/foo.js' );
+
+		$this->assertSame( '07930d0df05f92bc2a64cec9ebd5ea66', $handle );
+		$this->assertSame( array( $handle ), $this->recorded( 'wp_register_script' ) );
+		$this->assertSame( array(), $this->recorded( 'wp_enqueue_script' ) );
+	}
+
+	public function test_imported_css_of_entry_is_enqueued_once(): void {
+		$this->record_calls();
+
+		$this->assertSame( 'app', $this->vite->script( '../src/imports/app.js' ) );
+		$this->assertSame( array( '258f66890d5cadc3862684056567939f' ), $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( array( self::BASE_URL . '/assets/app-6knr8Tro.css' ), $this->recorded( 'wp_register_style', 1 ) );
+		$this->assertSame( array( '258f66890d5cadc3862684056567939f' ), $this->recorded( 'wp_enqueue_style' ) );
+		$this->assertSame( array( 'app' ), $this->recorded( 'wp_enqueue_script' ) );
+	}
+
+	public function test_shared_chunk_css_is_enqueued_before_entry_css(): void {
+		$this->record_calls();
+
+		$this->vite->script( '../src/imports/one.js' );
+
+		$expected = array(
+			'787c182ff7ae212f65f1c95bbf07e488',
+			'85864d601e01d1e43248dea8b89dc5e8',
+			'7c444947d0d15c6801c21831f8214589',
+		);
+
+		$this->assertSame( $expected, $this->recorded( 'wp_register_style' ) );
+		$this->assertSame(
+			array(
+				self::BASE_URL . '/assets/base-Y7RBTkwM.css',
+				self::BASE_URL . '/assets/common-tJdJZKX5.css',
+				self::BASE_URL . '/assets/one-BsSNDuDy.css',
+			),
+			$this->recorded( 'wp_register_style', 1 )
+		);
+		$this->assertSame( $expected, $this->recorded( 'wp_enqueue_style' ) );
+	}
+
+	public function test_shared_chunk_css_has_one_handle_across_entries(): void {
+		$this->record_calls();
+
+		$this->vite->script( '../src/imports/one.js' );
+
+		$this->calls = array();
+
+		$this->vite->script( '../src/imports/two.js' );
+
+		$expected = array(
+			'787c182ff7ae212f65f1c95bbf07e488',
+			'85864d601e01d1e43248dea8b89dc5e8',
+		);
+
+		$this->assertSame( $expected, $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( $expected, $this->recorded( 'wp_enqueue_style' ) );
+		$this->assertSame( array( 'two' ), $this->recorded( 'wp_enqueue_script' ) );
+	}
+
+	public function test_shared_register_only_css_is_not_enqueued(): void {
+		$this->record_calls();
+
+		$handle = $this->vite->script( '../src/imports/lazy.js' );
+
+		$this->assertSame( '864db58370b7847be8d979a15b496f2f', $handle );
+		$this->assertSame( array( '8aaa6839f46f2c67dcc6117fa5721386' ), $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( array(), $this->recorded( 'wp_enqueue_style' ) );
+		$this->assertSame( array(), $this->recorded( 'wp_enqueue_script' ) );
+	}
+
+	public function test_imported_prefixed_handles_are_not_prefix_only(): void {
+		$this->record_calls();
+		$this->vite->config->prefix( 'custom-' );
+
+		$this->vite->script( '../src/imports/app.js' );
+
+		$this->assertSame( array( 'custom-app' ), $this->recorded( 'wp_register_script' ) );
+		$this->assertSame( array( 'custom-258f66890d5cadc3862684056567939f' ), $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( array( 'custom-258f66890d5cadc3862684056567939f' ), $this->recorded( 'wp_enqueue_style' ) );
+	}
+
+	public function test_build_mode_prefixed_non_entry_handle_is_not_prefix_only(): void {
+		$this->record_calls();
+		$this->vite->config->prefix( 'custom-' );
+
+		$this->assertSame( 'custom-07930d0df05f92bc2a64cec9ebd5ea66', $this->vite->script( '../src/views/foo.js' ) );
+		$this->assertSame( 'custom-2305824bc99559dca0bf81cd06f374d6', $this->vite->style( '../src/test.css' ) );
+		$this->assertSame(
+			array( 'custom-07930d0df05f92bc2a64cec9ebd5ea66' ),
+			$this->recorded( 'wp_register_script' )
+		);
+		$this->assertSame(
+			array( 'custom-2305824bc99559dca0bf81cd06f374d6' ),
+			$this->recorded( 'wp_register_style' )
+		);
+	}
+
+	public function test_dev_mode_script_registers_no_css(): void {
+		$this->record_calls();
+
+		$this->assertSame( 'script', $this->vite->script( '../src/main.js' ) );
+		$this->assertSame( '07930d0df05f92bc2a64cec9ebd5ea66', $this->vite->script( '../src/views/foo.js' ) );
+		$this->assertSame( array( 'script', '07930d0df05f92bc2a64cec9ebd5ea66' ), $this->recorded( 'wp_register_script' ) );
+		$this->assertSame( array( array( Project::CLIENT_HANDLE ), array( Project::CLIENT_HANDLE ) ), $this->recorded( 'wp_register_script', 2 ) );
+		$this->assertSame( array( 'script' ), $this->recorded( 'wp_enqueue_script' ) );
+		$this->assertSame( array(), $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( array(), $this->recorded( 'wp_enqueue_style' ) );
+	}
+
+	public function test_dev_mode_prefixed_non_entry_handle_is_not_prefix_only(): void {
+		$this->record_calls();
+		$this->vite->config->prefix( 'custom-' );
+
+		$this->assertSame( 'custom-07930d0df05f92bc2a64cec9ebd5ea66', $this->vite->script( '../src/views/foo.js' ) );
+		$this->assertSame( 'custom-2305824bc99559dca0bf81cd06f374d6', $this->vite->style( '../src/test.css' ) );
+	}
+
+	public function test_dev_mode_action_enqueues_vite_client(): void {
+		$this->record_calls();
+
+		$this->vite->action();
+
+		$this->assertSame( array( Project::CLIENT_HANDLE ), $this->recorded( 'wp_enqueue_script' ) );
+		$this->assertSame( array( 'http://localhost:5173/@vite/client' ), $this->recorded( 'wp_enqueue_script', 1 ) );
+	}
+
+	public function test_based_css_url_is_built_from_base_url(): void {
+		$this->record_calls();
+
+		$this->vite->script( '../src/imports/app.js' );
+
+		$this->assertSame(
+			array( self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-dQmXMnIy.js' ),
+			$this->recorded( 'wp_register_script', 1 )
+		);
+		$this->assertSame(
+			array( self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-6knr8Tro.css' ),
+			$this->recorded( 'wp_register_style', 1 )
+		);
+		$this->assertSame( array( '63c86caff69b6cce8548265f97e43744' ), $this->recorded( 'wp_enqueue_style' ) );
 	}
 
 	public function test_dev_mode_action_has_wanted_actions(): void {
@@ -122,15 +298,34 @@ class ProjectTest extends AbstractTester {
 		$this->expectNotToPerformAssertions();
 	}
 
-	public function test_build_mode_enqueue_entry_chunk_with_imports_and_css(): void {
-		expect( 'wp_register_script' )->once();
-		expect( 'wp_enqueue_script' )->once();
-		expect( 'wp_register_style' )->twice();
-		expect( 'wp_enqueue_style' )->once();
+	/** @return array<string, array{0: bool}> */
+	public static function for_script_and_style_order(): array {
+		return array(
+			'script then style' => array( true ),
+			'style then script' => array( false ),
+		);
+	}
 
-		$this->vite->script( '../src/main.js' );
-		$this->vite->style( '../src/main.css' );
-		$this->expectNotToPerformAssertions();
+	#[DataProvider( 'for_script_and_style_order' )]
+	public function test_build_mode_enqueue_entry_chunk_with_imports_and_css( bool $script_first ): void {
+		$this->record_calls();
+
+		if ( $script_first ) {
+			$this->vite->script( '../src/main.js' );
+		}
+
+		$this->vite->style( '../src/main.css', array( 'theme' ), array( 'media' => 'print' ) );
+
+		if ( ! $script_first ) {
+			$this->vite->script( '../src/main.js' );
+		}
+
+		$this->assertSame( array( 'script' ), $this->recorded( 'wp_register_script' ) );
+		$this->assertSame( array( 'script' ), $this->recorded( 'wp_enqueue_script' ) );
+		$this->assertSame( array( 'style' ), $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( array( array( 'theme' ) ), $this->recorded( 'wp_register_style', 2 ) );
+		$this->assertSame( array( 'print' ), $this->recorded( 'wp_register_style', 4 ) );
+		$this->assertSame( array( 'style' ), $this->recorded( 'wp_enqueue_style' ) );
 	}
 
 	public function test_dev_mode_register_and_enqueue_chunks(): void {
