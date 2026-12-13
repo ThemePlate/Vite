@@ -18,6 +18,7 @@ readonly class Project {
 	public Manifest $manifest;
 	public CustomData $custom_data;
 	public Handler $res_handler;
+	/** @var non-empty-string */
 	public string $public_base;
 
 	public const CLIENT_HANDLE = '@vite/client';
@@ -35,6 +36,7 @@ readonly class Project {
 	}
 
 
+	/** @return non-empty-string */
 	protected function public_path( string $file ): string {
 
 		if ( ! $this->development() ) {
@@ -68,6 +70,7 @@ readonly class Project {
 	}
 
 
+	/** @return non-empty-string */
 	public function path( string $name, bool $uri = true ): string {
 
 		if ( ! $this->development() ) {
@@ -83,7 +86,7 @@ readonly class Project {
 	}
 
 
-	/** @return string[] */
+	/** @return array{string, non-empty-string, string} */
 	protected function handle_path_entry( string $src ): array {
 
 		$handle = $this->config->handle( $src );
