@@ -77,11 +77,24 @@ readonly class Project {
 			$asset = $this->manifest->asset( $name );
 
 			if ( null !== $asset ) {
-				$name = $this->manifest->path( $asset['file'], $uri );
+				$name = $this->manifest_path( $asset['file'], $uri );
 			}
 		}
 
 		return $uri ? $this->public_path( $name ) : ( $this->config->root . $name );
+
+	}
+
+
+	/**
+	 * Path of a manifest output file, relative to the public base when `$uri`.
+	 *
+	 * A public base URL is the URL of the root directory, so the file is under `outDir`;
+	 * the default public base `/` is the site root, so the file is under Vite's `base`.
+	 */
+	protected function manifest_path( string $file, bool $uri = true ): string {
+
+		return $this->manifest->path( $file, $uri && '/' === $this->public_base );
 
 	}
 
@@ -207,7 +220,7 @@ readonly class Project {
 		}
 
 		foreach ( $styles as $file ) {
-			$handle = $this->style( $this->manifest->path( $file, true ) );
+			$handle = $this->style( $this->manifest_path( $file ) );
 
 			if ( $enqueue ) {
 				wp_enqueue_style( $handle );

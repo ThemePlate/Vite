@@ -25,3 +25,14 @@ add_action( 'enqueue_block_editor_assets', function() use ( $vite ) {
 	$vite->action();
 } );
 ```
+
+### Public base URL
+
+The second argument of `Project` is the public URL of the directory passed first. With it, production asset URLs are that URL, then the build's `outDir`, then the file, wherever the build ran: inside the WordPress install or outside it.
+
+Without it, asset URLs are Vite's resolved `base` as root-relative paths, which WordPress prefixes with `site_url()`. That can fail even for a build run inside the install, as in Bedrock, where `site_url()` differs from `home_url()`. It can work for a build run outside the install when Vite's `base` matches where `outDir` is deployed.
+
+Vite's own URLs in the built files, such as CSS `url()` and dynamic-import preloads, always follow Vite's `base`. So for a production build run outside the WordPress install, set `base` in the Vite config to either:
+
+- `'./'`, together with the theme URI as the second argument, as above; or
+- the URL path where `outDir` is deployed, such as `/wp-content/themes/my-theme/dist/`.
