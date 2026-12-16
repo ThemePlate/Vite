@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 use ThemePlate\Vite\Config;
 use ThemePlate\Vite\Data;
 
-class ConfigDataTest extends TestCase {
+class DataTest extends TestCase {
 
 	/** @return array<string, array{0: array<mixed>, 1: array<mixed>}> */
 	public static function for_test_create(): array {
