@@ -380,7 +380,7 @@ class ProjectTest extends AbstractTester {
 		$this->assertArrayHasKey( 'host', $parse );
 		$this->assertNotEmpty( $parse['scheme'] ?? '' );
 		$this->assertNotEmpty( $parse['host'] ?? '' );
-		$this->assertNotSame( self::BASE_URL, ( $parse['scheme'] ?? '' ) . '://' . ( $parse['host'] ?? '' ) );
+		$this->assertNotSame( self::BASE_URL, $parse['scheme'] . '://' . $parse['host'] );
 	}
 
 	/**
@@ -395,7 +395,7 @@ class ProjectTest extends AbstractTester {
 		$this->assertArrayHasKey( 'host', $parse );
 		$this->assertNotEmpty( $parse['scheme'] ?? '' );
 		$this->assertNotEmpty( $parse['host'] ?? '' );
-		$this->assertSame( self::BASE_URL, ( $parse['scheme'] ?? '' ) . '://' . ( $parse['host'] ?? '' ) );
+		$this->assertSame( self::BASE_URL, $parse['scheme'] . '://' . $parse['host'] );
 
 		$slashed = trailingslashit( self::BASE_URL );
 
