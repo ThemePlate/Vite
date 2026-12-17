@@ -28,11 +28,16 @@
 	"require": {
 		"php": "^8.2",
 		"ext-json": "*",
-		"themeplate/enqueue": "^2.4",
-		"themeplate/resource": "^2.3"
+		"themeplate/enqueue": "^3",
+		"themeplate/resource": "^3"
 	},
 	"require-dev": {
-		"themeplate/tester": "^2.0"
+		"themeplate/tester": "^3"
+	},
+	"extra": {
+		"branch-alias": {
+			"dev-main": "3.x-dev"
+		}
 	},
 	"autoload": {
 		"psr-4": {

@@ -6,7 +6,6 @@
 
 namespace Tests;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use ThemePlate\Vite\Config;
 use ThemePlate\Vite\Manifest;
 
@@ -33,12 +32,16 @@ class ManifestTest extends AbstractTester {
 		);
 	}
 
-	#[DataProvider( 'for_test_asset_path' )]
+	/**
+	 * @dataProvider for_test_asset_path
+	 */
 	public function test_dev_mode_asset( string $entry ): void {
 		$this->assertEmpty( $this->manifest->asset( $entry ) );
 	}
 
-	#[DataProvider( 'for_test_asset_path' )]
+	/**
+	 * @dataProvider for_test_asset_path
+	 */
 	public function test_build_mode_asset( string $entry, bool $is_known ): void {
 		if ( $is_known ) {
 			$this->assertNotEmpty( $this->manifest->asset( $entry ) );
@@ -47,17 +50,23 @@ class ManifestTest extends AbstractTester {
 		}
 	}
 
-	#[DataProvider( 'for_test_asset_path' )]
+	/**
+	 * @dataProvider for_test_asset_path
+	 */
 	public function test_dev_mode_path( string $entry ): void {
 		$this->assertSame( $entry, $this->manifest->path( $entry ) );
 	}
 
-	#[DataProvider( 'for_test_asset_path' )]
+	/**
+	 * @dataProvider for_test_asset_path
+	 */
 	public function test_build_mode_path( string $entry ): void {
 		$this->assertSame( $entry, $this->manifest->path( $entry ) );
 	}
 
-	#[DataProvider( 'for_test_asset_path' )]
+	/**
+	 * @dataProvider for_test_asset_path
+	 */
 	public function test_outdir_custom_path( string $entry ): void {
 		$this->assertSame( 'custom/' . $entry, $this->manifest->path( $entry ) );
 	}

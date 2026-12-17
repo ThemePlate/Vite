@@ -6,7 +6,6 @@
 
 namespace Tests;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use ThemePlate\Vite\Project;
 use function Brain\Monkey\Functions\expect;
 use function Brain\Monkey\Functions\when;
@@ -253,7 +252,9 @@ class ProjectTest extends AbstractTester {
 		);
 	}
 
-	#[DataProvider( 'for_based_entry_url' )]
+	/**
+	 * @dataProvider for_based_entry_url
+	 */
 	public function test_based_entry_url( string $public_base, string $expected ): void {
 		$vite = new Project( $this->rootDir(), $public_base );
 
@@ -279,7 +280,9 @@ class ProjectTest extends AbstractTester {
 		);
 	}
 
-	#[DataProvider( 'for_outdir_entry_url' )]
+	/**
+	 * @dataProvider for_outdir_entry_url
+	 */
 	public function test_outdir_entry_url( string $public_base, string $expected ): void {
 		$vite = new Project( $this->rootDir(), $public_base );
 
@@ -303,7 +306,9 @@ class ProjectTest extends AbstractTester {
 		);
 	}
 
-	#[DataProvider( 'for_imported_css_url' )]
+	/**
+	 * @dataProvider for_imported_css_url
+	 */
 	public function test_imported_css_url( string $public_base, string $css, string $script ): void {
 		$this->record_calls();
 
@@ -364,7 +369,9 @@ class ProjectTest extends AbstractTester {
 		);
 	}
 
-	#[DataProvider( 'for_test_asset' )]
+	/**
+	 * @dataProvider for_test_asset
+	 */
 	public function test_dev_mode_path( string $entry ): void {
 		$parse = parse_url( $this->vite->path( $entry ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
 
@@ -376,7 +383,9 @@ class ProjectTest extends AbstractTester {
 		$this->assertNotSame( self::BASE_URL, ( $parse['scheme'] ?? '' ) . '://' . ( $parse['host'] ?? '' ) );
 	}
 
-	#[DataProvider( 'for_test_asset' )]
+	/**
+	 * @dataProvider for_test_asset
+	 */
 	public function test_build_mode_path( string $entry, bool $is_known ): void {
 		$path  = $this->vite->path( $entry );
 		$parse = parse_url( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
@@ -397,7 +406,9 @@ class ProjectTest extends AbstractTester {
 		}
 	}
 
-	#[DataProvider( 'for_test_asset' )]
+	/**
+	 * @dataProvider for_test_asset
+	 */
 	public function test_dev_non_uri_path( string $entry ): void {
 		$path = $this->vite->path( $entry, false );
 
@@ -406,7 +417,9 @@ class ProjectTest extends AbstractTester {
 		$this->assertSame( $slashed . $entry, $path );
 	}
 
-	#[DataProvider( 'for_test_asset' )]
+	/**
+	 * @dataProvider for_test_asset
+	 */
 	public function test_build_non_uri_path( string $entry, bool $is_known ): void {
 		$path = $this->vite->path( $entry, false );
 
@@ -436,7 +449,9 @@ class ProjectTest extends AbstractTester {
 		);
 	}
 
-	#[DataProvider( 'for_script_and_style_order' )]
+	/**
+	 * @dataProvider for_script_and_style_order
+	 */
 	public function test_build_mode_enqueue_entry_chunk_with_imports_and_css( bool $script_first ): void {
 		$this->record_calls();
 
@@ -492,7 +507,9 @@ class ProjectTest extends AbstractTester {
 		);
 	}
 
-	#[DataProvider( 'for_build_banner_possibly' )]
+	/**
+	 * @dataProvider for_build_banner_possibly
+	 */
 	public function test_build_maybe_banner( string $entry, bool $has_banner ): void {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$content = file_get_contents( $this->vite->path( $entry ) );
