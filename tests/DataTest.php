@@ -6,7 +6,6 @@
 
 namespace Tests;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ThemePlate\Vite\Config;
 use ThemePlate\Vite\Data;
@@ -44,8 +43,9 @@ class DataTest extends TestCase {
 	/**
 	 * @param array<mixed> $data
 	 * @param array<mixed> $expected
+	 *
+	 * @dataProvider for_test_create
 	 */
-	#[DataProvider( 'for_test_create' )]
 	public function test_create( array $data, array $expected ): void {
 		$data = Data::create( $data );
 

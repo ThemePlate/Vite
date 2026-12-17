@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    uses: ThemePlate/Tester/.github/workflows/checks.yml@main
+    with:
+      wordpress: false
+      script: packages/js/tests/fixtures.sh
+      package-json: packages/js/package.json
+
+  js:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/js/package.json
+
+      - run: pnpm install --no-frozen-lockfile
+
+      - run: pnpm exec vitest run
+
+  aggregate:
+    if: always()
+    needs:
+      - ci
+      - js
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CI_RESULT: ${{ needs.ci.result }}
+          JS_RESULT: ${{ needs.js.result }}
+        run: |
+          status=0
+
+          expect() {
+            if [ "$2" = success ]; then
+              echo "$1: $2"
+            else
+              echo "::error::$1 is $2, expected success"
+              status=1
+            fi
+          }
+
+          expect ci "$CI_RESULT"
+          expect js "$JS_RESULT"
+
+          exit "$status"

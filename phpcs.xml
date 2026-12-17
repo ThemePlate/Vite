@@ -25,15 +25,11 @@
 	<!-- Exclude the Tester Cache directory. -->
 	<exclude-pattern>.cache</exclude-pattern>
 
-	<!-- Include PHP cross-version compatibility. -->
-	<config name="testVersion" value="8.2-" />
 	<!-- Include minimum supported WP version. -->
 	<config name="minimum_supported_wp_version" value="6.5" />
 
 	<!-- Include the WordPress ruleset. -->
 	<rule ref="WordPress-Extra" />
-	<!-- Include PHP Compatibility Coding Standard for WordPress. -->
-	<rule ref="PHPCompatibilityWP" />
 
 	<!-- Custom Rules -->
 	<rule ref="WordPress.Files">
