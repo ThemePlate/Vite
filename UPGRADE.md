@@ -22,7 +22,8 @@
   for the script's own chunk under an empty handle (the handle prefix alone, if one is set),
   did not enqueue them, and skipped the CSS of the chunks it imports. Now every CSS file
   reached through the script's chunk and the chunks it imports is registered under its own
-  handle, derived from the file's URL, and enqueued when the script is an entry. CSS that is
+  handle, derived from the file's path (so it differs between a public base URL and none),
+  and enqueued when the script is an entry. CSS that is
   the output of another entry is left to that entry.
 - Migrate: if your theme loads that CSS by another route, such as its own
   `wp_enqueue_style()` call, remove that route so the file is not loaded a second time.
@@ -36,8 +37,8 @@
   - 2.0 to 2.2, with `''` or `'/'` as the second argument of `Project`.
 - If not migrated: nothing fails, but the URLs change.
   - With a public base URL, asset URLs are that URL, then `outDir`, then the file. In 2.3.0
-    they were that URL, then Vite's `base` path, then the file, so the theme path appeared
-    twice.
+    they were that URL, then Vite's `base`, then the file, so a `base` that holds the theme
+    path, as below, repeated it.
   - With `''` or `'/'`, asset URLs are Vite's `base`, then the file. In 2.0 to 2.2 they were
     `/`, then `outDir`, then the file.
 
