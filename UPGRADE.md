@@ -39,8 +39,8 @@
   - With a public base URL, asset URLs are that URL, then `outDir`, then the file. In 2.3.0
     they were that URL, then Vite's `base`, then the file, so a `base` that holds the theme
     path, as below, repeated it.
-  - With `''` or `'/'`, asset URLs are Vite's `base`, then the file. In 2.0 to 2.2 they were
-    `/`, then `outDir`, then the file.
+  - With `''` or `'/'`, asset URLs are Vite's `base` as a root-relative path, then the
+    file. In 2.0 to 2.2 they were `/`, then `outDir`, then the file.
 
   ```php
   // base: '/wp-content/themes/theme/dist/', outDir: 'dist'
