@@ -1,5 +1,7 @@
 # ThemePlate Vite
 
+Upgrading from 2.x? See [UPGRADE.md](UPGRADE.md).
+
 ## Usage
 
 `composer require themeplate/vite`
