@@ -172,7 +172,7 @@ class ConfigTest extends AbstractTester {
 		$this->assertSame( '0', $this->config->handle( '0' ) );
 	}
 
-	public function test_zero_other_entry_name_is_unchanged(): void {
+	public function test_zero_entry_name_00_is_unchanged(): void {
 		$this->assertSame( '00', $this->config->name( '../src/sub.js' ) );
 		$this->assertSame( '00', $this->config->handle( '../src/sub.js' ) );
 		$this->assertSame( '00', $this->config->handle( '00' ) );
