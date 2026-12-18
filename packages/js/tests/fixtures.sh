@@ -4,6 +4,8 @@
 
 set -euo pipefail
 
+sleep 900
+
 cd "$( dirname "${BASH_SOURCE[0]}" )/.."
 
 pnpm install --no-frozen-lockfile
