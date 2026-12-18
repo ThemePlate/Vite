@@ -26,7 +26,7 @@ jobs:
 
   js:
     runs-on: ubuntu-24.04
-    timeout-minutes: 1
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: packages/js
@@ -46,8 +46,6 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
 
       - run: pnpm exec vitest run
-
-      - run: sleep 120
 
   aggregate:
     if: always()
