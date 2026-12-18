@@ -32,10 +32,10 @@
     must be a string.
 
   A wrong scalar field throws from `create()`, or from `new Project()` when it is read from a
-  file. A wrong item in `entries`, `imports` or `css` throws from `script()`, and a wrong
-  `entryNames` value from `Config::entry()` and from `script()` given that entry name. A
-  field above that is missing or `null` keeps its default, as in 2.x. An input named with an
-  integer-like key, such as `404`, keeps working.
+  file. A wrong item in `entries`, `imports` or `css` throws from `script()` in a production
+  build, and a wrong `entryNames` value from `Config::entry()` and from `script()` given that
+  entry name. A field above that is missing or `null` keeps its default, as in 2.x. Files that
+  Vite and `vite-plugin-themeplate` write are unaffected.
 - Migrate: pass values of these types, and let Vite and the plugin write the build files
   instead of editing them:
 
