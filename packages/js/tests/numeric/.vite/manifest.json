@@ -1,0 +1,20 @@
+{
+  "../src/main.js": {
+    "file": "assets/404-B9zKbsA2.js",
+    "name": "404",
+    "src": "../src/main.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "../src/views/foo.js"
+    ],
+    "css": [
+      "assets/404-W1erjkBN.css"
+    ]
+  },
+  "../src/views/foo.js": {
+    "file": "assets/foo-amJS4CeX.js",
+    "name": "foo",
+    "src": "../src/views/foo.js",
+    "isDynamicEntry": true
+  }
+}

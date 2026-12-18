@@ -154,4 +154,9 @@ class ConfigTest extends AbstractTester {
 	public function test_unnamed_handle_by_entry( string $asset, bool $is_known ): void {
 		$this->do_assert_handle( $asset, $is_known );
 	}
+
+	public function test_numeric_entry_name_is_a_string(): void {
+		$this->assertSame( '404', $this->config->name( '../src/main.js' ) );
+		$this->assertSame( '404', $this->config->handle( '../src/main.js' ) );
+	}
 }

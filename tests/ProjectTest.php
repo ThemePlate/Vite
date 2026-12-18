@@ -82,6 +82,14 @@ class ProjectTest extends AbstractTester {
 		$this->assertSame( array( 'app' ), $this->recorded( 'wp_enqueue_script' ) );
 	}
 
+	public function test_numeric_entry_name_is_the_script_handle(): void {
+		$this->record_calls();
+
+		$this->assertSame( '404', $this->vite->script( '../src/main.js' ) );
+		$this->assertSame( array( '404' ), $this->recorded( 'wp_register_script' ) );
+		$this->assertSame( array( '404' ), $this->recorded( 'wp_enqueue_script' ) );
+	}
+
 	public function test_shared_chunk_css_is_enqueued_before_entry_css(): void {
 		$this->record_calls();
 
