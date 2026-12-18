@@ -79,8 +79,8 @@ readonly class Project {
 			$asset = $this->manifest->asset( $name );
 
 			if ( null !== $asset ) {
-				if ( $uri && $this->url_base() ) {
-					return $this->base_url( $asset['file'] );
+				if ( $uri && $this->has_url_base() ) {
+					return $this->url_on_base( $asset['file'] );
 				}
 
 				$name = $this->manifest_path( $asset['file'], $uri );
@@ -101,8 +101,8 @@ readonly class Project {
 	 */
 	protected function manifest_path( string $file, bool $uri = true ): string {
 
-		if ( $uri && $this->url_base() ) {
-			return $this->base_url( $file );
+		if ( $uri && $this->has_url_base() ) {
+			return $this->url_on_base( $file );
 		}
 
 		return $this->manifest->path( $file, $uri && '/' === $this->public_base );
@@ -111,7 +111,7 @@ readonly class Project {
 
 
 	/** @return non-empty-string */
-	private function base_url( string $file ): string {
+	private function url_on_base( string $file ): string {
 
 		return trailingslashit( $this->config->data['baseUrl'] ) . $file;
 
@@ -123,7 +123,7 @@ readonly class Project {
 	 *
 	 * The pattern is the one `WP_Scripts` and `WP_Styles` use to leave a src unprefixed.
 	 */
-	private function url_base(): bool {
+	private function has_url_base(): bool {
 
 		return '/' === $this->public_base && 1 === preg_match( '|^(https?:)?//|', $this->config->data['baseUrl'] );
 
@@ -269,8 +269,8 @@ readonly class Project {
 		}
 
 		foreach ( $styles as $file ) {
-			$src    = $this->manifest_path( $file );
-			$handle = $this->register_style( $src, url: $this->url_base() ? $src : null );
+			$path   = $this->manifest_path( $file );
+			$handle = $this->register_style( $path, url: $this->has_url_base() ? $path : null );
 
 			if ( $enqueue ) {
 				wp_enqueue_style( $handle );

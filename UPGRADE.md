@@ -95,7 +95,8 @@
 #### Production asset URLs use a URL `base` as it is
 
 - Affects: production builds whose Vite `base` starts with `http://`, `https://` or `//`,
-  such as a CDN URL, with `''` or `'/'` as the second argument of `Project`.
+  such as a CDN URL, with `''` or `'/'` as the second argument of `Project`. A `base` with
+  another scheme, such as `ftp://`, keeps the 2.4.0 form.
 - If not migrated: nothing fails, but the URLs change with no code change. Entry URLs from
   `path()`, and the URLs of the CSS that `script()` registers for an entry's imports, are
   that `base`, then the file, which WordPress prints as they are. Before, WordPress printed
@@ -118,6 +119,8 @@
   ```
 
   With a `//` base, the handle of each CSS file that `script()` registers for an entry's
-  imports also differs from 2.4.0's, since it is derived from that URL.
-- Migrate: code that refers to the handle of such a CSS file, with a `//` base, needs the
-  new handle. A `base` with another scheme, such as `ftp://`, keeps the 2.4.0 form.
+  imports also differs from 2.4.0's, since it is derived from that URL. With an `http://` or
+  `https://` base it is the same as in 2.4.0. For handles before 2.4.0, see "`script()`
+  enqueues the CSS its chunks import" above.
+- Migrate: with a `//` base, change code that refers to the handle of such a CSS file to
+  the new handle. Nothing else needs to change.
