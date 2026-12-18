@@ -270,7 +270,7 @@ readonly class Project {
 
 		foreach ( $styles as $file ) {
 			$path   = $this->manifest_path( $file );
-			$handle = $this->register_style( $path, url: $this->has_url_base() ? $path : null );
+			$handle = $this->has_url_base() ? $this->register_style( $path, url: $path ) : $this->style( $path );
 
 			if ( $enqueue ) {
 				wp_enqueue_style( $handle );

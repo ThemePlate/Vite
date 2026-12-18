@@ -618,6 +618,42 @@ class ProjectTest extends AbstractTester {
 		}
 	}
 
+	public function test_dev_url_base_uses_the_dev_server(): void {
+		$root = sys_get_temp_dir() . '/vite-dev-url-base-' . uniqid();
+		$data = array(
+			'baseUrl'    => 'https://cdn.example.com/x/',
+			'isBuild'    => false,
+			'urls'       => array(
+				'local'   => array( 'http://localhost:5173/' ),
+				'network' => array(),
+			),
+			'entries'    => array( 'src/app.js' ),
+			'entryNames' => array( 'app' => 'src/app.js' ),
+		);
+
+		// phpcs:disable WordPress.WP.AlternativeFunctions
+		mkdir( $root );
+		file_put_contents( $root . '/vite.themeplate.json', (string) json_encode( $data ) );
+		// phpcs:enable WordPress.WP.AlternativeFunctions
+
+		$this->record_calls();
+
+		try {
+			$vite = new Project( $root );
+
+			$vite->script( 'src/app.js' );
+
+			$this->assertSame( 'http://localhost:5173/src/app.js', $vite->path( 'src/app.js' ) );
+			$this->assertSame( array( 'http://localhost:5173/src/app.js' ), $this->recorded( 'wp_register_script', 1 ) );
+			$this->assertSame( array(), $this->recorded( 'wp_register_style' ) );
+		} finally {
+			// phpcs:disable WordPress.WP.AlternativeFunctions
+			unlink( $root . '/vite.themeplate.json' );
+			rmdir( $root );
+			// phpcs:enable WordPress.WP.AlternativeFunctions
+		}
+	}
+
 	public function test_dev_mode_action_has_wanted_actions(): void {
 		expect( 'wp_enqueue_script' )->once();
 

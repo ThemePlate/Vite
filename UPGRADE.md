@@ -99,8 +99,8 @@
   another scheme, such as `ftp://`, keeps the 2.4.0 form.
 - If not migrated: nothing fails, but the URLs change with no code change. Entry URLs from
   `path()`, and the URLs of the CSS that `script()` registers for an entry's imports, are
-  that `base`, then the file, which WordPress prints as they are. Before, WordPress printed
-  them as paths under the site:
+  that `base`, then the file, which WordPress does not prefix. Before, they were paths that
+  WordPress prefixed with the site URL:
   - 2.4.0 gave `/`, then the `base` without its leading slashes, then the file, for the
     script and the CSS;
   - 2.3.0 gave that for the script, and `/`, then `outDir`, then the file for the CSS;
@@ -121,6 +121,8 @@
   With a `//` base, the handle of each CSS file that `script()` registers for an entry's
   imports also differs from 2.4.0's, since it is derived from that URL. With an `http://` or
   `https://` base it is the same as in 2.4.0. For handles before 2.4.0, see "`script()`
-  enqueues the CSS its chunks import" above.
+  enqueues the CSS its chunks import" above. A subclass of `Project` that overrides `style()`
+  is no longer called for these CSS files.
 - Migrate: with a `//` base, change code that refers to the handle of such a CSS file to
-  the new handle. Nothing else needs to change.
+  the new handle. A subclass that overrides `style()` to change how styles are registered
+  needs to handle these CSS files another way.
