@@ -1,0 +1,15 @@
+{
+  "baseUrl": "https://cdn.example.com/x/",
+  "outDir": "dist",
+  "isBuild": true,
+  "urls": {
+    "local": [],
+    "network": []
+  },
+  "entryNames": {
+    "app": "../src/imports/app.js"
+  },
+  "entries": [
+    "../src/imports/app.js"
+  ]
+}

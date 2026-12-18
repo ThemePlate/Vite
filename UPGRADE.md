@@ -72,8 +72,9 @@
   - With a public base URL, asset URLs are that URL, then `outDir`, then the file. In 2.3.0
     they were that URL, then Vite's `base`, then the file, so a `base` that holds the theme
     path, as below, repeated it.
-  - With `''` or `'/'`, asset URLs are Vite's `base` as a root-relative path, then the
-    file. In 2.0 to 2.2 they were `/`, then `outDir`, then the file.
+  - With `''` or `'/'` and a Vite `base` that is a path, asset URLs are that `base` as a
+    root-relative path, then the file. In 2.0 to 2.2 they were `/`, then `outDir`, then the
+    file. For a `base` that is a URL, see the next entry.
 
   ```php
   // base: '/wp-content/themes/theme/dist/', outDir: 'dist'
@@ -90,3 +91,33 @@
   any workaround for the repeated path. Without a public base, set Vite's `base` to the URL
   path where `outDir` is deployed. The README's "Public base URL" section describes both.
 - Also in: v2.4.0
+
+#### Production asset URLs use a URL `base` as it is
+
+- Affects: production builds whose Vite `base` starts with `http://`, `https://` or `//`,
+  such as a CDN URL, with `''` or `'/'` as the second argument of `Project`.
+- If not migrated: nothing fails, but the URLs change with no code change. Entry URLs from
+  `path()`, and the URLs of the CSS that `script()` registers for an entry's imports, are
+  that `base`, then the file, which WordPress prints as they are. Before, WordPress printed
+  them as paths under the site:
+  - 2.4.0 gave `/`, then the `base` without its leading slashes, then the file, for the
+    script and the CSS;
+  - 2.3.0 gave that for the script, and `/`, then `outDir`, then the file for the CSS;
+  - 2.0 to 2.2 gave `/`, then `outDir`, then the file.
+
+  ```php
+  // base: 'https://cdn.example.com/x/', outDir: 'dist'
+  ( new Project( $dir ) )->path( 'src/app.js' );
+  // 2.4.0: /https://cdn.example.com/x/assets/app-[hash].js
+  // 3.0:   https://cdn.example.com/x/assets/app-[hash].js
+
+  // base: '//cdn.example.com/x/', outDir: 'dist'
+  ( new Project( $dir ) )->path( 'src/app.js' );
+  // 2.4.0: /cdn.example.com/x/assets/app-[hash].js
+  // 3.0:   //cdn.example.com/x/assets/app-[hash].js
+  ```
+
+  With a `//` base, the handle of each CSS file that `script()` registers for an entry's
+  imports also differs from 2.4.0's, since it is derived from that URL.
+- Migrate: code that refers to the handle of such a CSS file, with a `//` base, needs the
+  new handle. A `base` with another scheme, such as `ftp://`, keeps the 2.4.0 form.
