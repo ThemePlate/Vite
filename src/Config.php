@@ -5,6 +5,8 @@
  * @since   0.1.0
  */
 
+declare(strict_types=1);
+
 namespace ThemePlate\Vite;
 
 /**
@@ -73,8 +75,9 @@ readonly class Config {
 			return '';
 		}
 
+		// PHP turns an integer-like entry name, such as `404`, into an int array key.
 		// phpcs:ignore Universal.Operators.DisallowShortTernary
-		return array_search( $entry, $this->data['entryNames'], true ) ?: '';
+		return (string) ( array_search( $entry, $this->data['entryNames'], true ) ?: '' );
 
 	}
 

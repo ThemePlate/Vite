@@ -4,6 +4,8 @@
  * @package ThemePlate
  */
 
+declare(strict_types=1);
+
 namespace Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -57,5 +59,24 @@ class AssetTest extends TestCase {
 		$data = Asset::create( $data );
 
 		$this->assertEquals( $expected, (array) $data );
+	}
+
+	/** @return array<string, array{0: string, 1: mixed, 2: string}> */
+	public static function for_test_create_with_wrong_type(): array {
+		return array(
+			'int file'           => array( 'file', 1, '#1 ($file) must be of type string, int given' ),
+			'int name'           => array( 'name', 404, '#2 ($name) must be of type string, int given' ),
+			'string isEntry'     => array( 'isEntry', '1', '#3 ($isEntry) must be of type bool, string given' ),
+			'int isDynamicEntry' => array( 'isDynamicEntry', 0, '#4 ($isDynamicEntry) must be of type bool, int given' ),
+			'float src'          => array( 'src', 1.5, '#5 ($src) must be of type ?string, float given' ),
+		);
+	}
+
+	/** @dataProvider for_test_create_with_wrong_type */
+	public function test_create_with_wrong_type( string $key, mixed $value, string $message ): void {
+		$this->expectException( \TypeError::class );
+		$this->expectExceptionMessage( $message );
+
+		Asset::create( array( $key => $value ) );
 	}
 }

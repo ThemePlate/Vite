@@ -4,6 +4,8 @@
  * @package ThemePlate
  */
 
+declare(strict_types=1);
+
 namespace Tests;
 
 use ThemePlate\Vite\Project;
@@ -78,6 +80,14 @@ class ProjectTest extends AbstractTester {
 		$this->assertSame( array( self::BASE_URL . '/assets/app-6knr8Tro.css' ), $this->recorded( 'wp_register_style', 1 ) );
 		$this->assertSame( array( '258f66890d5cadc3862684056567939f' ), $this->recorded( 'wp_enqueue_style' ) );
 		$this->assertSame( array( 'app' ), $this->recorded( 'wp_enqueue_script' ) );
+	}
+
+	public function test_numeric_entry_name_is_the_script_handle(): void {
+		$this->record_calls();
+
+		$this->assertSame( '404', $this->vite->script( '../src/main.js' ) );
+		$this->assertSame( array( '404' ), $this->recorded( 'wp_register_script' ) );
+		$this->assertSame( array( '404' ), $this->recorded( 'wp_enqueue_script' ) );
 	}
 
 	public function test_shared_chunk_css_is_enqueued_before_entry_css(): void {
@@ -522,6 +532,77 @@ class ProjectTest extends AbstractTester {
 			$this->assertSame( 0, $position );
 		} else {
 			$this->assertFalse( $position );
+		}
+	}
+
+	/** @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>, 2: string, 3: string}> */
+	public static function for_build_files_with_wrong_type(): array {
+		return array(
+			'int in entries'       => array(
+				array( 'entries' => array( 'src/app.js', 1 ) ),
+				array(),
+				'src/app.js',
+				'Manifest::asset(): Argument #1 ($name) must be of type string, int given',
+			),
+			'int in imports'       => array(
+				array(),
+				array( 'imports' => array( 1 ) ),
+				'src/app.js',
+				'Project::collect_css(): Argument #1 ($name) must be of type string, int given',
+			),
+			'int in css'           => array(
+				array(),
+				array( 'css' => array( 1 ) ),
+				'src/app.js',
+				'Project::manifest_path(): Argument #1 ($file) must be of type string, int given',
+			),
+			'int entryNames value' => array(
+				array( 'entryNames' => array( 'app' => 1 ) ),
+				array(),
+				'app',
+				'Config::entry(): Return value must be of type string, int returned',
+			),
+		);
+	}
+
+	/**
+	 * @param array<string, mixed> $config
+	 * @param array<string, mixed> $asset
+	 *
+	 * @dataProvider for_build_files_with_wrong_type
+	 */
+	public function test_build_files_with_wrong_type( array $config, array $asset, string $src, string $message ): void {
+		$root = sys_get_temp_dir() . '/vite-wrong-type-' . uniqid();
+		$data = $config + array(
+			'isBuild'    => true,
+			'outDir'     => '',
+			'entries'    => array( 'src/app.js' ),
+			'entryNames' => array( 'app' => 'src/app.js' ),
+		);
+		$main = $asset + array(
+			'file'    => 'assets/app.js',
+			'isEntry' => true,
+		);
+
+		// phpcs:disable WordPress.WP.AlternativeFunctions
+		mkdir( $root . '/.vite', 0777, true );
+		file_put_contents( $root . '/vite.themeplate.json', (string) json_encode( $data ) );
+		file_put_contents( $root . '/.vite/manifest.json', (string) json_encode( array( 'src/app.js' => $main ) ) );
+		// phpcs:enable WordPress.WP.AlternativeFunctions
+
+		$this->record_calls();
+		$this->expectException( \TypeError::class );
+		$this->expectExceptionMessage( $message );
+
+		try {
+			( new Project( $root ) )->script( $src );
+		} finally {
+			// phpcs:disable WordPress.WP.AlternativeFunctions
+			unlink( $root . '/.vite/manifest.json' );
+			unlink( $root . '/vite.themeplate.json' );
+			rmdir( $root . '/.vite' );
+			rmdir( $root );
+			// phpcs:enable WordPress.WP.AlternativeFunctions
 		}
 	}
 }

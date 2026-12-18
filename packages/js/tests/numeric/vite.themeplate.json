@@ -1,0 +1,15 @@
+{
+  "baseUrl": "/",
+  "outDir": "",
+  "isBuild": true,
+  "urls": {
+    "local": [],
+    "network": []
+  },
+  "entryNames": {
+    "404": "../src/main.js"
+  },
+  "entries": [
+    "../src/main.js"
+  ]
+}

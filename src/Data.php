@@ -7,6 +7,8 @@
  * @phpcs:disable WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase
  */
 
+declare(strict_types=1);
+
 namespace ThemePlate\Vite;
 
 readonly class Data {

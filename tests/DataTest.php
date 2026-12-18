@@ -4,6 +4,8 @@
  * @package ThemePlate
  */
 
+declare(strict_types=1);
+
 namespace Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -50,5 +52,23 @@ class DataTest extends TestCase {
 		$data = Data::create( $data );
 
 		$this->assertEquals( $expected, (array) $data );
+	}
+
+	/** @return array<string, array{0: string, 1: mixed, 2: string}> */
+	public static function for_test_create_with_wrong_type(): array {
+		return array(
+			'int baseUrl'    => array( 'baseUrl', 5, '#1 ($baseUrl) must be of type string, int given' ),
+			'int outDir'     => array( 'outDir', 1, '#2 ($outDir) must be of type string, int given' ),
+			'int isBuild'    => array( 'isBuild', 1, '#3 ($isBuild) must be of type bool, int given' ),
+			'string isBuild' => array( 'isBuild', 'false', '#3 ($isBuild) must be of type bool, string given' ),
+		);
+	}
+
+	/** @dataProvider for_test_create_with_wrong_type */
+	public function test_create_with_wrong_type( string $key, mixed $value, string $message ): void {
+		$this->expectException( \TypeError::class );
+		$this->expectExceptionMessage( $message );
+
+		Data::create( array( $key => $value ) );
 	}
 }
