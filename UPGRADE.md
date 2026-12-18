@@ -13,6 +13,39 @@
 - The Vite plugin, the npm package `vite-plugin-themeplate`, is versioned separately from
   `themeplate/vite`.
 
+### Breaking changes
+
+#### `Asset::create()`, `Data::create()` and the build files take exact types
+
+- Affects: code that calls `ThemePlate\Vite\Asset::create()` or `ThemePlate\Vite\Data::create()`,
+  and sites whose `vite.themeplate.json` or `.vite/manifest.json` holds a value of another
+  type than Vite and `vite-plugin-themeplate` write, for example from a hand edit or another
+  tool.
+- If not migrated: a `TypeError` where 2.x converted the value, for example `1` to `'1'`, or
+  `1` or `'1'` to `true`. It applies to a scalar of another type, and in `create()` also to an
+  object with `__toString()` given for a string field:
+  - `Asset::create()` and each manifest entry: `file`, `name` and `src` must be strings
+    (`src` may be `null`), and `isEntry` and `isDynamicEntry` booleans. In the manifest, each
+    item of `imports` and `css` must be a string.
+  - `Data::create()` and `vite.themeplate.json`: `baseUrl` and `outDir` must be strings, and
+    `isBuild` a boolean. In the file, each item of `entries` and each value of `entryNames`
+    must be a string.
+
+  A wrong scalar field throws from `create()`, or from `new Project()` when it is read from a
+  file. A wrong item in `entries`, `imports` or `css` throws from `script()`, and a wrong
+  `entryNames` value from `Config::entry()` and from `script()` given that entry name. A
+  field above that is missing or `null` keeps its default, as in 2.x. An input named with an
+  integer-like key, such as `404`, keeps working.
+- Migrate: pass values of these types, and let Vite and the plugin write the build files
+  instead of editing them:
+
+  ```php
+  // 2.x
+  Asset::create( array( 'file' => $file, 'isEntry' => 1 ) );
+  // 3.0
+  Asset::create( array( 'file' => (string) $file, 'isEntry' => true ) );
+  ```
+
 ### Behaviour changes
 
 #### `script()` enqueues the CSS its chunks import
