@@ -159,4 +159,22 @@ class ConfigTest extends AbstractTester {
 		$this->assertSame( '404', $this->config->name( '../src/main.js' ) );
 		$this->assertSame( '404', $this->config->handle( '../src/main.js' ) );
 	}
+
+	public function test_zero_entry_name_is_a_string(): void {
+		$this->assertSame( '0', $this->config->name( '../src/main.js' ) );
+	}
+
+	public function test_zero_entry_name_is_the_handle_of_its_source(): void {
+		$this->assertSame( '0', $this->config->handle( '../src/main.js' ) );
+	}
+
+	public function test_zero_entry_name_is_its_own_handle(): void {
+		$this->assertSame( '0', $this->config->handle( '0' ) );
+	}
+
+	public function test_zero_entry_name_00_is_unchanged(): void {
+		$this->assertSame( '00', $this->config->name( '../src/sub.js' ) );
+		$this->assertSame( '00', $this->config->handle( '../src/sub.js' ) );
+		$this->assertSame( '00', $this->config->handle( '00' ) );
+	}
 }

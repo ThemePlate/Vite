@@ -1,0 +1,17 @@
+{
+  "baseUrl": "/",
+  "outDir": "",
+  "isBuild": true,
+  "urls": {
+    "local": [],
+    "network": []
+  },
+  "entryNames": {
+    "0": "../src/main.js",
+    "00": "../src/sub.js"
+  },
+  "entries": [
+    "../src/main.js",
+    "../src/sub.js"
+  ]
+}

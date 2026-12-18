@@ -25,6 +25,7 @@ fi
 ../node_modules/.bin/vite build --config vite-shared-chunks.ts
 ../node_modules/.bin/vite build --config vite-based-outdir.ts
 ../node_modules/.bin/vite build --config vite-numeric-names.ts
+../node_modules/.bin/vite build --config vite-zero-names.ts
 ../node_modules/.bin/vite build --config vite-https-base.ts
 ../node_modules/.bin/vite build --config vite-protocol-base.ts
 ../node_modules/.bin/vite build --config vite-relative-base.ts

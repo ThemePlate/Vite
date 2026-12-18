@@ -75,9 +75,10 @@ readonly class Config {
 			return '';
 		}
 
-		// PHP turns an integer-like entry name, such as `404`, into an int array key.
-		// phpcs:ignore Universal.Operators.DisallowShortTernary
-		return (string) ( array_search( $entry, $this->data['entryNames'], true ) ?: '' );
+		$name = array_search( $entry, $this->data['entryNames'], true );
+
+		// PHP turns an integer-like entry name, such as `404` or `0`, into an int array key.
+		return false === $name ? '' : (string) $name;
 
 	}
 

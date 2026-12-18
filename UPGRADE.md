@@ -126,3 +126,14 @@
 - Migrate: with a `//` base, change code that refers to the handle of such a CSS file to
   the new handle. A subclass that overrides `style()` to change how styles are registered
   needs to handle these CSS files another way.
+
+#### An entry named `0` has the handle `'0'` when given by its source path
+
+- Affects: builds with a Vite input named `0`, such as `input: { 0: 'src/main.js' }`, whose
+  entry is registered by its source path with `script()` or `style()`.
+- If not migrated: nothing fails, but that entry's handle changes from the md5 of its source
+  path to `'0'`, after any prefix set with `Config::prefix()`. Every 2.x release gave
+  `script()` the md5 handle. Code that refers to the old handle, such as a dependency list,
+  `wp_add_inline_script()` or a `script_loader_tag` filter, stops matching. Registering the
+  entry by its name, `'0'`, gave `'0'` before and still does.
+- Migrate: refer to the entry as `'0'`, with the prefix in front if one is set.
