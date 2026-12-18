@@ -47,6 +47,8 @@ jobs:
 
       - run: pnpm exec vitest run
 
+      - run: exit 1
+
   aggregate:
     if: always()
     needs:
