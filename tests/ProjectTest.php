@@ -90,6 +90,40 @@ class ProjectTest extends AbstractTester {
 		$this->assertSame( array( '404' ), $this->recorded( 'wp_enqueue_script' ) );
 	}
 
+	public function test_zero_entry_name_is_the_script_handle_of_its_source(): void {
+		$this->record_calls();
+
+		$this->assertSame( '0', $this->vite->script( '../src/main.js' ) );
+		$this->assertSame( array( '0' ), $this->recorded( 'wp_register_script' ) );
+		$this->assertSame( array( '0' ), $this->recorded( 'wp_enqueue_script' ) );
+		$this->assertSame( array( '58a5e8396bfe93a3282a000abdecd0e0' ), $this->recorded( 'wp_enqueue_style' ) );
+	}
+
+	public function test_zero_entry_name_is_its_own_script_handle(): void {
+		$this->record_calls();
+
+		$this->assertSame( '0', $this->vite->script( '0' ) );
+		$this->assertSame( array( '0' ), $this->recorded( 'wp_register_script' ) );
+		$this->assertSame( array( '0' ), $this->recorded( 'wp_enqueue_script' ) );
+		$this->assertSame( array( '58a5e8396bfe93a3282a000abdecd0e0' ), $this->recorded( 'wp_enqueue_style' ) );
+	}
+
+	public function test_zero_entry_name_is_the_style_handle_of_its_source(): void {
+		$this->record_calls();
+
+		$this->assertSame( '0', $this->vite->style( '../src/main.js' ) );
+		$this->assertSame( array( '0' ), $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( array( '0' ), $this->recorded( 'wp_enqueue_style' ) );
+	}
+
+	public function test_zero_entry_name_is_prefixed(): void {
+		$this->record_calls();
+		$this->vite->config->prefix( 'custom-' );
+
+		$this->assertSame( 'custom-0', $this->vite->script( '../src/main.js' ) );
+		$this->assertSame( array( 'custom-0' ), $this->recorded( 'wp_enqueue_script' ) );
+	}
+
 	public function test_shared_chunk_css_is_enqueued_before_entry_css(): void {
 		$this->record_calls();
 
