@@ -79,6 +79,10 @@ readonly class Project {
 			$asset = $this->manifest->asset( $name );
 
 			if ( null !== $asset ) {
+				if ( $uri && $this->has_url_base() ) {
+					return $this->url_on_base( $asset['file'] );
+				}
+
 				$name = $this->manifest_path( $asset['file'], $uri );
 			}
 		}
@@ -92,11 +96,36 @@ readonly class Project {
 	 * Path of a manifest output file, relative to the public base when `$uri`.
 	 *
 	 * A public base URL is the URL of the root directory, so the file is under `outDir`;
-	 * the default public base `/` is the site root, so the file is under Vite's `base`.
+	 * the default public base `/` is the site root, so the file is under Vite's `base`,
+	 * or is the full URL when that `base` is one.
 	 */
 	protected function manifest_path( string $file, bool $uri = true ): string {
 
+		if ( $uri && $this->has_url_base() ) {
+			return $this->url_on_base( $file );
+		}
+
 		return $this->manifest->path( $file, $uri && '/' === $this->public_base );
+
+	}
+
+
+	/** @return non-empty-string */
+	private function url_on_base( string $file ): string {
+
+		return trailingslashit( $this->config->data['baseUrl'] ) . $file;
+
+	}
+
+
+	/**
+	 * Whether production URLs are on Vite's `base`, as a URL that WordPress prints as is.
+	 *
+	 * The pattern is the one `WP_Scripts` and `WP_Styles` use to leave a src unprefixed.
+	 */
+	private function has_url_base(): bool {
+
+		return '/' === $this->public_base && 1 === preg_match( '|^(https?:)?//|', $this->config->data['baseUrl'] );
 
 	}
 
@@ -132,8 +161,26 @@ readonly class Project {
 	 */
 	public function style( string $src, array $deps = array(), array $args = array() ): string {
 
+		return $this->register_style( $src, $deps, $args );
+
+	}
+
+
+	/**
+	 * Registers a style as `style()` does, at `$url` when given instead of the URL of `$src`.
+	 *
+	 * @param string[] $deps
+	 * @param array{
+	 *     media?: string,
+	 *     loader?: array<string, mixed>,
+	 *     resource?: array<string, bool|string>,
+	 * } $args
+	 */
+	private function register_style( string $src, array $deps = array(), array $args = array(), ?string $url = null ): string {
+
 		[ $handle, $path, $entry ] = $this->handle_path_entry( $src );
 
+		$path     = $url ?? $path;
 		$media    = $args['media'] ?? 'all';
 		$loader   = $args['loader'] ?? array();
 		$resource = $args['resource'] ?? array();
@@ -222,7 +269,8 @@ readonly class Project {
 		}
 
 		foreach ( $styles as $file ) {
-			$handle = $this->style( $this->manifest_path( $file ) );
+			$path   = $this->manifest_path( $file );
+			$handle = $this->has_url_base() ? $this->register_style( $path, url: $path ) : $this->style( $path );
 
 			if ( $enqueue ) {
 				wp_enqueue_style( $handle );

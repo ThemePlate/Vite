@@ -349,6 +349,311 @@ class ProjectTest extends AbstractTester {
 		$this->assertSame( array( '7c59035101dccb4cdca5e9499ac8d525' ), $this->recorded( 'wp_enqueue_style' ) );
 	}
 
+	/** @return array<string, array{0: string, 1: string}> */
+	public static function for_https_entry_url(): array {
+		return array(
+			'no public base'    => array( '', 'https://cdn.example.com/x/assets/app-dQmXMnIy.js' ),
+			'slash public base' => array( '/', 'https://cdn.example.com/x/assets/app-dQmXMnIy.js' ),
+			'theme URI'         => array(
+				self::BASE_URL . '/wp-content/themes/theme',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-dQmXMnIy.js',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider for_https_entry_url
+	 */
+	public function test_https_entry_url( string $public_base, string $expected ): void {
+		$vite = new Project( $this->rootDir(), $public_base );
+
+		$this->assertSame( $expected, $vite->path( '../src/imports/app.js' ) );
+		$this->assertSame( trailingslashit( $this->rootDir() ) . 'dist/assets/app-dQmXMnIy.js', $vite->path( '../src/imports/app.js', false ) );
+	}
+
+	/** @return array<string, array{0: string, 1: string}> */
+	public static function for_protocol_entry_url(): array {
+		return array(
+			'no public base'    => array( '', '//cdn.example.com/x/assets/app-dQmXMnIy.js' ),
+			'slash public base' => array( '/', '//cdn.example.com/x/assets/app-dQmXMnIy.js' ),
+			'theme URI'         => array(
+				self::BASE_URL . '/wp-content/themes/theme',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-dQmXMnIy.js',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider for_protocol_entry_url
+	 */
+	public function test_protocol_entry_url( string $public_base, string $expected ): void {
+		$vite = new Project( $this->rootDir(), $public_base );
+
+		$this->assertSame( $expected, $vite->path( '../src/imports/app.js' ) );
+		$this->assertSame( trailingslashit( $this->rootDir() ) . 'dist/assets/app-dQmXMnIy.js', $vite->path( '../src/imports/app.js', false ) );
+	}
+
+	/** @return array<string, array{0: string, 1: string, 2: string, 3: string}> */
+	public static function for_https_imported_css_url(): array {
+		return array(
+			'no public base'    => array(
+				'',
+				'https://cdn.example.com/x/assets/app-6knr8Tro.css',
+				'https://cdn.example.com/x/assets/app-dQmXMnIy.js',
+				'b4d0b7e9c1bffc6e9399509f41e2744a',
+			),
+			'slash public base' => array(
+				'/',
+				'https://cdn.example.com/x/assets/app-6knr8Tro.css',
+				'https://cdn.example.com/x/assets/app-dQmXMnIy.js',
+				'b4d0b7e9c1bffc6e9399509f41e2744a',
+			),
+			'theme URI'         => array(
+				self::BASE_URL . '/wp-content/themes/theme',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-6knr8Tro.css',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-dQmXMnIy.js',
+				'7c59035101dccb4cdca5e9499ac8d525',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider for_https_imported_css_url
+	 */
+	public function test_https_imported_css_url( string $public_base, string $css, string $script, string $css_handle ): void {
+		$this->record_calls();
+
+		$vite = new Project( $this->rootDir(), $public_base );
+
+		$vite->script( '../src/imports/app.js' );
+
+		$this->assertSame( array( $script ), $this->recorded( 'wp_register_script', 1 ) );
+		$this->assertSame( array( $css ), $this->recorded( 'wp_register_style', 1 ) );
+		$this->assertSame( array( $css_handle ), $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( array( $css_handle ), $this->recorded( 'wp_enqueue_style' ) );
+	}
+
+	/** @return array<string, array{0: string, 1: string, 2: string, 3: string}> */
+	public static function for_protocol_imported_css_url(): array {
+		return array(
+			'no public base'    => array(
+				'',
+				'//cdn.example.com/x/assets/app-6knr8Tro.css',
+				'//cdn.example.com/x/assets/app-dQmXMnIy.js',
+				'945f35b8c34f7554bd7ba7614824a77d',
+			),
+			'slash public base' => array(
+				'/',
+				'//cdn.example.com/x/assets/app-6knr8Tro.css',
+				'//cdn.example.com/x/assets/app-dQmXMnIy.js',
+				'945f35b8c34f7554bd7ba7614824a77d',
+			),
+			'theme URI'         => array(
+				self::BASE_URL . '/wp-content/themes/theme',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-6knr8Tro.css',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-dQmXMnIy.js',
+				'7c59035101dccb4cdca5e9499ac8d525',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider for_protocol_imported_css_url
+	 */
+	public function test_protocol_imported_css_url( string $public_base, string $css, string $script, string $css_handle ): void {
+		$this->record_calls();
+
+		$vite = new Project( $this->rootDir(), $public_base );
+
+		$vite->script( '../src/imports/app.js' );
+
+		$this->assertSame( array( $script ), $this->recorded( 'wp_register_script', 1 ) );
+		$this->assertSame( array( $css ), $this->recorded( 'wp_register_style', 1 ) );
+		$this->assertSame( array( $css_handle ), $this->recorded( 'wp_register_style' ) );
+		$this->assertSame( array( $css_handle ), $this->recorded( 'wp_enqueue_style' ) );
+	}
+
+	/** @return array<string, array{0: string, 1: string, 2: string}> */
+	public static function for_relative_entry_and_css_url(): array {
+		return array(
+			'no public base'    => array( '', '/./assets/app-dQmXMnIy.js', '/./assets/app-6knr8Tro.css' ),
+			'slash public base' => array( '/', '/./assets/app-dQmXMnIy.js', '/./assets/app-6knr8Tro.css' ),
+			'theme URI'         => array(
+				self::BASE_URL . '/wp-content/themes/theme',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-dQmXMnIy.js',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app-6knr8Tro.css',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider for_relative_entry_and_css_url
+	 */
+	public function test_relative_entry_and_css_url( string $public_base, string $script, string $css ): void {
+		$this->record_calls();
+
+		$vite = new Project( $this->rootDir(), $public_base );
+
+		$vite->script( '../src/imports/app.js' );
+
+		$this->assertSame( $script, $vite->path( '../src/imports/app.js' ) );
+		$this->assertSame( trailingslashit( $this->rootDir() ) . 'dist/assets/app-dQmXMnIy.js', $vite->path( '../src/imports/app.js', false ) );
+		$this->assertSame( array( $script ), $this->recorded( 'wp_register_script', 1 ) );
+		$this->assertSame( array( $css ), $this->recorded( 'wp_register_style', 1 ) );
+	}
+
+	/** @return array<string, array{0: string, 1: string, 2: string}> */
+	public static function for_https_direct_url(): array {
+		return array(
+			'URL on the Vite base, no public base'    => array( '', 'https://cdn.example.com/x/other.css', '/https://cdn.example.com/x/other.css' ),
+			'URL on the Vite base, slash public base' => array( '/', 'https://cdn.example.com/x/other.css', '/https://cdn.example.com/x/other.css' ),
+			'other URL, no public base'               => array( '', 'https://fonts.example.com/a.css', '/https://fonts.example.com/a.css' ),
+			'protocol-relative URL, no public base'   => array( '', '//fonts.example.com/a.css', '///fonts.example.com/a.css' ),
+			'URL on the Vite base, theme URI'         => array(
+				self::BASE_URL . '/wp-content/themes/theme',
+				'https://cdn.example.com/x/other.css',
+				self::BASE_URL . '/wp-content/themes/theme/https://cdn.example.com/x/other.css',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider for_https_direct_url
+	 */
+	public function test_https_direct_url( string $public_base, string $src, string $expected ): void {
+		$this->record_calls();
+
+		$vite = new Project( $this->rootDir(), $public_base );
+
+		$this->assertSame( md5( $src ), $vite->style( $src ) );
+		$this->assertSame( $expected, $vite->path( $src ) );
+		$this->assertSame( array( $expected ), $this->recorded( 'wp_register_style', 1 ) );
+	}
+
+	/** @return array<string, array{0: string, 1: string, 2: string, 3: string}> */
+	public static function for_build_scheme_base_url(): array {
+		return array(
+			'http, no public base'    => array(
+				'http://cdn.example.com/x/',
+				'',
+				'http://cdn.example.com/x/assets/app.js',
+				'http://cdn.example.com/x/assets/app.css',
+			),
+			'http, slash public base' => array(
+				'http://cdn.example.com/x/',
+				'/',
+				'http://cdn.example.com/x/assets/app.js',
+				'http://cdn.example.com/x/assets/app.css',
+			),
+			'http, theme URI'         => array(
+				'http://cdn.example.com/x/',
+				self::BASE_URL . '/wp-content/themes/theme',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app.js',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app.css',
+			),
+			'ftp, no public base'     => array(
+				'ftp://cdn.example.com/x/',
+				'',
+				'/ftp://cdn.example.com/x/assets/app.js',
+				'/ftp://cdn.example.com/x/assets/app.css',
+			),
+			'ftp, slash public base'  => array(
+				'ftp://cdn.example.com/x/',
+				'/',
+				'/ftp://cdn.example.com/x/assets/app.js',
+				'/ftp://cdn.example.com/x/assets/app.css',
+			),
+			'ftp, theme URI'          => array(
+				'ftp://cdn.example.com/x/',
+				self::BASE_URL . '/wp-content/themes/theme',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app.js',
+				self::BASE_URL . '/wp-content/themes/theme/dist/assets/app.css',
+			),
+		);
+	}
+
+	/**
+	 * @dataProvider for_build_scheme_base_url
+	 */
+	public function test_build_scheme_base_url( string $base_url, string $public_base, string $script, string $css ): void {
+		$root = sys_get_temp_dir() . '/vite-scheme-base-' . uniqid();
+		$data = array(
+			'baseUrl'    => $base_url,
+			'outDir'     => 'dist',
+			'isBuild'    => true,
+			'entries'    => array( 'src/app.js' ),
+			'entryNames' => array( 'app' => 'src/app.js' ),
+		);
+		$main = array(
+			'file'    => 'assets/app.js',
+			'isEntry' => true,
+			'css'     => array( 'assets/app.css' ),
+		);
+
+		// phpcs:disable WordPress.WP.AlternativeFunctions
+		mkdir( $root . '/dist/.vite', 0777, true );
+		file_put_contents( $root . '/vite.themeplate.json', (string) json_encode( $data ) );
+		file_put_contents( $root . '/dist/.vite/manifest.json', (string) json_encode( array( 'src/app.js' => $main ) ) );
+		// phpcs:enable WordPress.WP.AlternativeFunctions
+
+		$this->record_calls();
+
+		try {
+			$vite = new Project( $root, $public_base );
+
+			$vite->script( 'src/app.js' );
+
+			$this->assertSame( $script, $vite->path( 'src/app.js' ) );
+			$this->assertSame( $root . '/dist/assets/app.js', $vite->path( 'src/app.js', false ) );
+			$this->assertSame( array( $script ), $this->recorded( 'wp_register_script', 1 ) );
+			$this->assertSame( array( $css ), $this->recorded( 'wp_register_style', 1 ) );
+		} finally {
+			// phpcs:disable WordPress.WP.AlternativeFunctions
+			unlink( $root . '/dist/.vite/manifest.json' );
+			unlink( $root . '/vite.themeplate.json' );
+			rmdir( $root . '/dist/.vite' );
+			rmdir( $root . '/dist' );
+			rmdir( $root );
+			// phpcs:enable WordPress.WP.AlternativeFunctions
+		}
+	}
+
+	public function test_dev_url_base_uses_the_dev_server(): void {
+		$root = sys_get_temp_dir() . '/vite-dev-url-base-' . uniqid();
+		$data = array(
+			'baseUrl'    => 'https://cdn.example.com/x/',
+			'isBuild'    => false,
+			'urls'       => array(
+				'local'   => array( 'http://localhost:5173/' ),
+				'network' => array(),
+			),
+			'entries'    => array( 'src/app.js' ),
+			'entryNames' => array( 'app' => 'src/app.js' ),
+		);
+
+		// phpcs:disable WordPress.WP.AlternativeFunctions
+		mkdir( $root );
+		file_put_contents( $root . '/vite.themeplate.json', (string) json_encode( $data ) );
+		// phpcs:enable WordPress.WP.AlternativeFunctions
+
+		$this->record_calls();
+
+		try {
+			$vite = new Project( $root );
+
+			$vite->script( 'src/app.js' );
+
+			$this->assertSame( 'http://localhost:5173/src/app.js', $vite->path( 'src/app.js' ) );
+			$this->assertSame( array( 'http://localhost:5173/src/app.js' ), $this->recorded( 'wp_register_script', 1 ) );
+			$this->assertSame( array(), $this->recorded( 'wp_register_style' ) );
+		} finally {
+			// phpcs:disable WordPress.WP.AlternativeFunctions
+			unlink( $root . '/vite.themeplate.json' );
+			rmdir( $root );
+			// phpcs:enable WordPress.WP.AlternativeFunctions
+		}
+	}
+
 	public function test_dev_mode_action_has_wanted_actions(): void {
 		expect( 'wp_enqueue_script' )->once();
 
